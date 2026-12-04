@@ -354,7 +354,8 @@ async function load(){
   if(list.length)P=list}}catch(e){console.warn('products',e)}
  loaded=true;fill();route(false)
 }
-const img=s=>!s?PH:/^https?:|^data:|^\/(?!\/)/.test(s)?s:(IMGS[s]||'images/cakes/'+s);
+const driveImg=s=>{const m=/^https?:\/\/(?:drive|docs)\.google\.com\/(?:file\/d\/|(?:open|uc|thumbnail)\?(?:[^#]*&)?id=)([\w-]{10,})/i.exec(s);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1000':s};
+const img=s=>!s?PH:/^https?:\/\/(?:drive|docs)\.google\.com\//i.test(s)?driveImg(s):/^https?:|^data:|^\/(?!\/)/.test(s)?s:(IMGS[s]||'images/cakes/'+s);
 const bn2en=s=>String(s??'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
 const money=p=>{const cur=S.currency||'৳',fmt=n=>cur+n.toLocaleString('bn-BD');const parts=bn2en(p).split(/\s*(?:[-–—~]|থেকে|to)\s*/i).map(x=>parseFloat(x.replace(/[^\d.]/g,''))).filter(n=>!isNaN(n));if(!parts.length)return'';return parts.length>1?fmt(parts[0])+' – '+fmt(parts[1]):fmt(parts[0])};
 function priceMarkup(p,cls='pr'){const regular=String(p.price??'').trim(),offer=String(p.offer_price??'').trim(),sale=offer?(money(offer)||offer):'',base=regular?(money(regular)||regular):'';if(offer){return `<div class="${cls} price-deal">${p.offer_text?`<span class="deal-label">${esc(p.offer_text)}</span>`:'<span class="deal-label">অফার</span>'}<span class="sale-price">${esc(sale)}</span>${base?`<del class="regular-price">${esc(base)}</del>`:''}</div>`}return base?`<div class="${cls}">${esc(base)}</div>`:'';}
