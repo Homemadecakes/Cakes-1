@@ -265,7 +265,27 @@ a.crow,a.crow *{text-decoration:none;color:inherit}a.crow .ci{color:#7c3aa8}a.cr
 @media(max-width:759px){.cbox{padding:20px 18px}.crow{margin:0 -8px;padding:10px 8px}}
 @media(prefers-reduced-motion:reduce){.crow .go{transition:none}}
 </style>
+
+<style id="sheet-first-loading-gate">
+html:not(.site-ready) body{visibility:hidden}
+#sheet-first-loader{visibility:visible;position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#12203a,#3c245f 65%,#d6355a);color:#fff;text-align:center;padding:24px}
+#sheet-first-loader .inner{display:grid;justify-items:center;gap:14px;font-family:var(--f,system-ui,sans-serif)}
+#sheet-first-loader .spinner{width:38px;height:38px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:sheetspin .8s linear infinite}
+#sheet-first-loader p{font-size:15px}
+@keyframes sheetspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#sheet-first-loader .spinner{animation:none}}
+</style>
+
+
+<style id="cake-serial-badge-style">
+.card .im{position:relative}
+.card .serial-tag{position:absolute;right:8px;top:8px;z-index:2;padding:3px 8px;border-radius:999px;background:#12203ae8;color:#fff;font:700 12px/1.4 system-ui,sans-serif;box-shadow:0 2px 8px #0002}
+#v-cake .detail-serial{display:inline-flex;align-items:center;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:#12203a;color:#fff;font:700 13px/1.4 system-ui,sans-serif}
+#featuredSection[hidden]{display:none!important}\n#v-cake .cake-photo-stage{touch-action:pan-y}
+</style>
+
 </head><body>
+<div id="sheet-first-loader" role="status" aria-live="polite"><div class="inner"><div class="spinner"></div><strong>Tuli's Cake &amp; Pastry</strong><p>সর্বশেষ তথ্য লোড হচ্ছে…</p></div></div>
 <header><div class="wrap hd">
 <a class="brand" href="#home"><img data-logo alt="" src="data:image/webp;base64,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"><span><b id="shopName">Tuli's Cake &amp; Pastry</b><small id="tagS">ডুমুরিয়া, খুলনা</small></span></a>
 <a class="hwa" id="hwa" href="https://wa.me/8801982561926?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%95%E0%A7%87%E0%A6%95%20%E0%A6%8F%E0%A6%B0%20%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%AA%E0%A6%BE%E0%A6%B0%E0%A7%87%20%E0%A6%95%E0%A6%A5%E0%A6%BE%20%E0%A6%AC%E0%A6%B2%E0%A6%A4%E0%A7%87" target="_blank" rel="noopener">অর্ডার করুন</a>
@@ -279,7 +299,7 @@ a.crow,a.crow *{text-decoration:none;color:inherit}a.crow .ci{color:#7c3aa8}a.cr
 <div class="hero"><div class="wrap">
 <div><h1 id="heroT">প্রতিটা কেক, আপনার গল্পের মতো করে</h1><p id="heroP"></p></div>
 <div class="collage" id="collage"></div></div></div>
-<section class="blk"><div class="wrap">
+<section class="blk" id="featuredSection"><div class="wrap">
 <div class="ttl"><h2>জনপ্রিয় কেক</h2><a href="#menu">সব কেক দেখুন</a></div>
 <div class="grid" id="featured"></div></div></section>
 </div>
@@ -324,7 +344,7 @@ const setH=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LOGO=(document.querySelector('link[rel=icon]')||{}).href||'';
 const PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#e9ebf3"/><text x="150" y="205" font-size="22" text-anchor="middle" fill="#667088" font-family="sans-serif">ছবি নেই</text></svg>');
-const normProducts=list=>{const seen=new Set();return list.filter(o=>o&&typeof o==='object').map(o=>{const n={};Object.keys(o).forEach(k=>{n[String(k).trim().toLowerCase()]=typeof o[k]==='string'?o[k].trim():o[k]});return n}).filter(n=>n.name).map((n,i)=>{let id=String(n.id||'item-'+(i+1)),b=id,c=2;while(seen.has(id))id=b+'-'+c++;seen.add(id);n.id=id;return n})};
+const normProducts=list=>{const seen=new Set();return list.filter(o=>o&&typeof o==='object').map(o=>{const n={};Object.keys(o).forEach(k=>{n[String(k).trim().toLowerCase().replace(/[\\s-]+/g,'_')]=typeof o[k]==='string'?o[k].trim():o[k]});if(n.serial==null||n.serial===''){for(const k of ['serial_no','serial_number','sl','sl_no','ক্রম','ক্রমিক','ক্রমিক_নং','order_no','sort_order','position'])if(n[k]!=null&&String(n[k]).trim()!==''){n.serial=n[k];break}}return n}).filter(n=>n.name).map((n,i)=>{let id=String(n.id||'item-'+(i+1)),b=id,c=2;while(seen.has(id))id=b+'-'+c++;seen.add(id);n.id=id;return n})};
 function csv(t){const r=[];let row=[],f='',q=false;t=t.replace(/^\uFEFF/,'');
 for(let i=0;i<t.length;i++){const c=t[i];
 if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
@@ -333,30 +353,41 @@ else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);f='';if(row.s
 else f+=c}
 if(f||row.length){row.push(f);r.push(row)}return r}
 const yes=v=>/^(yes|y|true|1|হ্যাঁ|হ্যা)$/i.test(String(v??'').trim());
-const SHEET_CACHE_KEY='tulisCakePastrySheetCache_v1';
+const SHEET_CACHE_KEY='tulisCakePastrySheetCache_v2';
 const BASE_FP=(()=>{const t=JSON.stringify([S,P]);let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)})();const CACHE_TTL=7*864e5;let loaded=false;
 async function load(){
- // Show the last successful Sheet response immediately, then refresh it in the background.
- try{const cached=JSON.parse(localStorage.getItem(SHEET_CACHE_KEY)||'null');
-  if(cached&&cached.fp===BASE_FP&&Date.now()-(cached.t||0)<CACHE_TTL&&cached.settings&&Array.isArray(cached.products)&&cached.products.length){
-   S={...S,...cached.settings};P=normProducts(cached.products);
-   fill();route(false);
-  }
- }catch(e){console.warn('sheet cache',e)}
- try{if(SHEET.api){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);let r;try{r=await fetch(SHEET.api,{signal:ac.signal})}finally{clearTimeout(tm)}if(!r.ok)throw new Error('API HTTP '+r.status);const j=await r.json();if(j&&j.settings&&typeof j.settings==='object')S={...S,...j.settings};if(j&&Array.isArray(j.products)&&j.products.length)P=normProducts(j.products);
+ let apiLoaded=false,cacheLoaded=false,loadError=null;
+ try{
+  if(!SHEET.api)throw new Error('Google Sheets API URL পাওয়া যায়নি');
+  const url=SHEET.api+(SHEET.api.includes('?')?'&':'?')+'_site_refresh='+Date.now();
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+  let r;try{r=await fetch(url,{cache:'no-store',signal:controller.signal})}finally{clearTimeout(timeout)}
+  if(!r.ok)throw new Error('API HTTP '+r.status);
+  const j=await r.json();
+  if(!j||typeof j!=='object'||!j.settings||!Array.isArray(j.products)||!j.products.length)throw new Error('API response-এ settings/products পাওয়া যায়নি');
+  S={...S,...j.settings};P=normProducts(j.products);apiLoaded=true;
   try{localStorage.setItem(SHEET_CACHE_KEY,JSON.stringify({fp:BASE_FP,t:Date.now(),settings:S,products:P}))}catch(e){console.warn('sheet cache save',e)}
- }}catch(e){console.warn('api',e)}
- try{if(SHEET.settings){const r=csv(await (await fetch(SHEET.settings+(SHEET.settings.includes('?')?'&':'?')+'t='+Date.now())).text());
-  const o={};r.slice(1).forEach(x=>{if(x[0])o[x[0].trim()]=(x[1]||'').trim()});S={...S,...o}}}catch(e){console.warn('settings',e)}
- try{if(SHEET.products){const r=csv(await (await fetch(SHEET.products+(SHEET.products.includes('?')?'&':'?')+'t='+Date.now())).text());
-  const h=r[0].map(x=>x.trim().toLowerCase());
-  const list=r.slice(1).map(x=>{const o={};h.forEach((k,i)=>o[k]=(x[i]||'').trim());return o}).filter(o=>o.name).map((o,i)=>(o.id=o.id||'item-'+(i+1),o));
-  if(list.length)P=list}}catch(e){console.warn('products',e)}
- loaded=true;fill();route(false)
+ }catch(e){
+  loadError=e;console.warn('fresh sheet load failed; trying last successful cache',e);
+  try{const cached=JSON.parse(localStorage.getItem(SHEET_CACHE_KEY)||'null');
+   if(cached&&cached.fp===BASE_FP&&cached.settings&&Array.isArray(cached.products)&&cached.products.length&&Date.now()-(cached.t||0)<CACHE_TTL){S={...S,...cached.settings};P=normProducts(cached.products);cacheLoaded=true}
+  }catch(cacheError){console.warn('sheet cache fallback',cacheError)}
+ }
+ if(!apiLoaded&&!cacheLoaded){
+  const inner=document.querySelector('#sheet-first-loader .inner');
+  if(inner)inner.innerHTML='<strong>Tuli\'s Cake &amp; Pastry</strong><p>এই মুহূর্তে Google Sheets থেকে তথ্য আনা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে কিছুক্ষণ পর আবার চেষ্টা করুন।</p>';
+  console.warn('Google Sheets unavailable; stale embedded data was intentionally not shown.',loadError);
+  return;
+ }
+ loaded=true;fill();route(false);document.documentElement.classList.add('site-ready');
+ const loader=document.getElementById('sheet-first-loader');if(loader)loader.remove();
 }
 const driveImg=s=>{const m=/^https?:\/\/(?:drive|docs)\.google\.com\/(?:file\/d\/|(?:open|uc|thumbnail)\?(?:[^#]*&)?id=)([\w-]{10,})/i.exec(s);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1000':s};
 const img=s=>!s?PH:/^https?:\/\/(?:drive|docs)\.google\.com\//i.test(s)?driveImg(s):/^https?:|^data:|^\/(?!\/)/.test(s)?s:(IMGS[s]||'images/cakes/'+s);
 const bn2en=s=>String(s??'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+const serialValue=p=>String(p.serial??p.serial_no??p.serial_number??p.sl??p.sl_no??p.ক্রম??'').trim();
+const serialNumber=p=>{const v=bn2en(serialValue(p)).replace(/[^0-9.\\-]/g,'');const n=parseFloat(v);return Number.isFinite(n)?n:null};
+const orderedProducts=()=>{const a=[...P];if(!a.some(p=>serialNumber(p)!==null))return a;return a.map((p,i)=>({p,i,n:serialNumber(p)})).sort((x,y)=>{if(x.n===null&&y.n===null)return x.i-y.i;if(x.n===null)return 1;if(y.n===null)return -1;return x.n-y.n||x.i-y.i}).map(x=>x.p)};
 const money=p=>{const cur=S.currency||'৳',fmt=n=>cur+n.toLocaleString('bn-BD');const parts=bn2en(p).split(/\s*(?:[-–—~]|থেকে|to)\s*/i).map(x=>parseFloat(x.replace(/[^\d.]/g,''))).filter(n=>!isNaN(n));if(!parts.length)return'';return parts.length>1?fmt(parts[0])+' – '+fmt(parts[1]):fmt(parts[0])};
 function priceMarkup(p,cls='pr'){const regular=String(p.price??'').trim(),offer=String(p.offer_price??'').trim(),sale=offer?(money(offer)||offer):'',base=regular?(money(regular)||regular):'';if(offer){return `<div class="${cls} price-deal">${p.offer_text?`<span class="deal-label">${esc(p.offer_text)}</span>`:'<span class="deal-label">অফার</span>'}<span class="sale-price">${esc(sale)}</span>${base?`<del class="regular-price">${esc(base)}</del>`:''}</div>`}return base?`<div class="${cls}">${esc(base)}</div>`:'';}
 const wa=(txt)=>`https://wa.me/${String(S.whatsapp||'').replace(/\D/g,'')}?text=${encodeURIComponent(txt)}`;
@@ -375,15 +406,17 @@ function fill(){
  if(!$('collage').children.length)$('collage').innerHTML=[1,2,3,4].map(i=>`<img src="${IMGS['hero-0'+i]}" alt="কেকের ডিজাইন ${i}">`).join('');
  drawChips();drawGrids()}
 const PAL=['#ff5c8a','#7c4dff','#14b8a6','#e8890c','#e63946','#3b82f6','#10b981','#ec4899'];const CATC={'বার্থডে কেক':'#ff5c8a','থিম কেক':'#7c4dff','কাপল ও অ্যানিভার্সারি':'#e63946','বুকে ও ফুল':'#e8890c','কম্বো ও গিফট':'#14b8a6'};const hs=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);const colC=c=>CATC[c]||PAL[Math.abs(hs(c))%PAL.length];const colP=p=>/^#[0-9a-f]{3,8}$/i.test(p.color||'')?p.color:colC(p.category);const av=v=>!/^(no|n|false|0|না|নাই)$/i.test(String(v??'').trim());const tagBg=h=>{h=String(h).replace('#','');if(h.length===3||h.length===4)h=h.split('').map(c=>c+c).join('');h=h.slice(0,6);const rgb=[0,2,4].map(i=>parseInt(h.substr(i,2),16));if(rgb.some(isNaN))return'#5f6368';const L=a=>{const v=a.map(c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};let k=1;while(k>0&&1.05/(L(rgb.map(c=>c*k))+.05)<4.5)k-=.05;return'rgb('+rgb.map(c=>Math.round(Math.max(c*k,0))).join(',')+')'};let pages=1;const PS=()=>{const c=getComputedStyle($('all')).gridTemplateColumns.split(' ').length||2;return Math.ceil(14/c)*c};
-function card(p,same){const out=!av(p.available),m=String(p.offer_price??'').trim()||String(p.price??'').trim();
- return `<a class="card" style="--c:${colP(p)}" href="#cake-${encodeURIComponent(p.id)}"><div class="im"><img loading="lazy" src="${esc(img(p.image))}" alt="${esc(p.name)}">${out?'<span class="tag out">স্টক নেই</span>':`<span class="tag" style="background:${tagBg(colP(p))};color:#fff">${esc(p.category)}</span>`}</div><div class="tx"><h3>${esc(p.name)}</h3>${m?priceMarkup(p,'pr'):'<div class="pr no">দাম জানতে মেসেজ করুন</div>'}</div></a>`}
+function card(p,same){const out=!av(p.available),m=String(p.offer_price??'').trim()||String(p.price??'').trim(),sn=serialValue(p);
+ return `<a class="card" style="--c:${colP(p)}" href="#cake-${encodeURIComponent(p.id)}"><div class="im"><img loading="lazy" src="${esc(img(p.image))}" alt="${esc(p.name)}">${sn?`<span class="serial-tag">#${esc(sn)}</span>`:''}${out?'<span class="tag out">স্টক নেই</span>':`<span class="tag" style="background:${tagBg(colP(p))};color:#fff">${esc(p.category)}</span>`}</div><div class="tx"><h3>${esc(p.name)}</h3>${m?priceMarkup(p,'pr'):'<div class="pr no">দাম জানতে মেসেজ করুন</div>'}</div></a>`}
 function categoryIsVisible(name){return !window.TulisFrontendSettings||window.TulisFrontendSettings.isCategoryVisible(name)}
 function drawChips(){if(cat!=='সব'&&!categoryIsVisible(cat))cat='সব';const cats=['সব',...[...new Set(P.map(p=>p.category).filter(Boolean))].filter(categoryIsVisible)];
  setH('chips',cats.map(c=>`<button class="chip ${c==cat?'on':''}" aria-pressed="${c==cat}" style="--c:${c=='সব'?'#12203a':colC(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join(''))}
+function featuredSectionVisible(){const v=S.featured_section_visible??S.show_featured??S.featured_visible??S.popular_visible;if(v==null)return true;return yes(v)||/^(show|visible|on|দেখান|চালু)$/i.test(String(v).trim())}
 function drawGrids(){
- const visibleProducts=P.filter(p=>categoryIsVisible(p.category));
+ const products=orderedProducts(),visibleProducts=products.filter(p=>categoryIsVisible(p.category));
  const f=visibleProducts.filter(p=>yes(p.featured)&&av(p.available)).slice(0,8);
- setH('featured',(f.length?f:visibleProducts.slice(0,8)).map(p=>card(p)).join(''));
+ const fs=$('featuredSection');if(fs)fs.hidden=!featuredSectionVisible()||!f.length;
+ setH('featured',f.map(p=>card(p)).join(''));
  const l=visibleProducts.filter(p=>(cat=='সব'||p.category==cat)&&(p.name+' '+p.category+' '+(p.description||'')).toLowerCase().includes(term));
  setH('all',l.length?l.slice(0,pages*PS()).map(p=>card(p)).join(''):'<p class="empty">কোনো কেক পাওয়া যায়নি। অন্য নাম বা ক্যাটাগরি চেষ্টা করুন।</p>');
  $('cnt').textContent=l.length+'টি কেক পাওয়া গেছে';const mb=$('more');const n=pages*PS();mb.hidden=l.length<=n;mb.textContent='আরও দেখুন'}
@@ -396,6 +429,7 @@ function cakeView(id){const p=P.find(x=>x.id==id),v=$('v-cake');
  document.title=p.name+' | '+S.shop_name;v.style.setProperty('--ac',colP(p));
  const rawPrice=String(p.price??'').trim(),offerPrice=String(p.offer_price??'').trim(),m=offerPrice?(money(offerPrice)||offerPrice):(rawPrice?(money(rawPrice)||rawPrice):''),out=!av(p.available),cakeUrl=location.origin+location.pathname+'#cake-'+encodeURIComponent(p.id);
  const ims=[p.image,p.image2,p.image3].filter(Boolean);
+ const serial=serialValue(p);
  const i=P.indexOf(p);let sug=P.filter(x=>x!=p&&x.category==p.category&&av(x.available)&&categoryIsVisible(x.category));
  sug=[...sug.filter(x=>P.indexOf(x)>i),...sug.filter(x=>P.indexOf(x)<i)];
  if(sug.length<6)sug=[...sug,...P.filter(x=>x!=p&&!sug.includes(x)&&av(x.available)&&categoryIsVisible(x.category))];
@@ -411,9 +445,9 @@ function cakeView(id){const p=P.find(x=>x.id==id),v=$('v-cake');
  const orderHref=()=>wa(`আসসালামু আলাইকুম, আমি *${p.name}* কেকটি অর্ডার করতে আগ্রহী।\n${cakeUrl}`);
  v.innerHTML=`<section class="detail-section"><div class="wrap"><a class="back detail-back" href="#menu">← সব কেক</a>
  <div class="detail-layout">
-  <div class="detail-media"><div class="cake-photo-stage"><img class="big" id="big" src="${esc(img(ims[0]))}" alt="${esc(p.name)}">${ims.length>1?`<div class="th">${ims.map((s,k)=>`<img class="${k?'':'on'}" tabindex="0" role="button" src="${esc(img(s))}" alt="${esc(p.name)} - ছবি ${k+1}">`).join('')}</div>`:''}</div></div>
+  <div class="detail-media"><div class="cake-photo-stage"><img class="big" id="big" src="${esc(img(ims[0]))}" alt="${esc(p.name)}">${ims.length>1?`<div class="th">${ims.map((s,k)=>`<img class="${k?'':'on'}" data-gallery-index="${k}" tabindex="0" role="button" src="${esc(img(s))}" alt="${esc(p.name)} - ছবি ${k+1}">`).join('')}</div>`:''}</div></div>
   <div class="detail-info">
-   <div class="detail-heading"><span class="tag" style="background:${tagBg(colP(p))};color:#fff">${esc(p.category)}</span><h1>${esc(p.name)}</h1>${m?priceMarkup(p,'dprice'):''}</div>
+   <div class="detail-heading">${serial?`<span class="detail-serial">সিরিয়াল #${esc(serial)}</span>`:'' }<span class="tag" style="background:${tagBg(colP(p))};color:#fff">${esc(p.category)}</span><h1>${esc(p.name)}</h1>${m?priceMarkup(p,'dprice'):''}</div>
    ${rows.length?`<dl class="spec detail-specs">${rows.map(([k,x])=>`<div class="spec-row"><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>`:''}
    ${out?'<p class="unavailable"><b>এই কেক এখন পাওয়া যাচ্ছে না।</b></p>':`<a class="btn wa detail-order" id="cakeOrder" target="_blank" rel="noopener" href="${orderHref()}">WhatsApp-এ অর্ডার করুন ↗</a>`}
   </div>
@@ -435,11 +469,15 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.allp a')&&fromList){e.preventDefault();restoreNext=lastY;history.back();return}
  if(e.target.closest('#more')){pages++;drawGrids();return}
  const ch=e.target.closest('.chip');if(ch){cat=ch.dataset.c;pages=1;drawChips();drawGrids();return}
- const th=e.target.closest('.th img');if(th){$('big').src=th.src;document.querySelectorAll('.th img').forEach(x=>x.classList.toggle('on',x==th))}});
+ const th=e.target.closest('.th img');if(th){showDetailImage(Number(th.dataset.galleryIndex||0))}});
+function showDetailImage(index){const thumbs=[...document.querySelectorAll('#v-cake .th img')];if(!thumbs.length)return;index=(index+thumbs.length)%thumbs.length;const th=thumbs[index];$('big').src=th.src;thumbs.forEach((x,i)=>{x.classList.toggle('on',i===index);x.setAttribute('aria-pressed',i===index?'true':'false')})}
+let galleryTouchStart=null;
+document.addEventListener('touchstart',e=>{if(e.target.closest('#v-cake .cake-photo-stage'))galleryTouchStart=e.changedTouches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(galleryTouchStart===null)return;const dx=e.changedTouches[0].clientX-galleryTouchStart;galleryTouchStart=null;if(Math.abs(dx)<38)return;const thumbs=[...document.querySelectorAll('#v-cake .th img')];if(thumbs.length>1){const active=Math.max(0,thumbs.findIndex(x=>x.classList.contains('on')));showDetailImage(active+(dx<0?1:-1))}},{passive:true});
 $('q').addEventListener('input',e=>{term=e.target.value.trim().toLowerCase();pages=1;drawGrids()});
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.fb){t.dataset.fb='1';t.src=PH}},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.th img')){e.preventDefault();e.target.click()}});
-fill();route();load();
+load();
 </script><script>(()=>{
 'use strict';
 const KEY='tulisCakePastryFrontendSettings_v1';
