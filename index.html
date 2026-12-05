@@ -306,7 +306,7 @@ html:not(.site-ready) body{visibility:hidden}
 
 <div class="page" id="menu"><section class="blk"><div class="wrap">
 <div class="ttl"><h2>আমাদের কেক</h2></div>
-<div class="tools"><input id="q" type="search" placeholder="কেক খুঁজুন, যেমন: হার্ট, থিম" aria-label="কেক খুঁজুন"></div>
+<div class="tools"><input id="q" type="search" placeholder="কেকের নাম বা নম্বর, যেমন: 001" aria-label="কেকের নাম বা সিরিয়াল নম্বর দিয়ে খুঁজুন" autocomplete="off" enterkeyhint="search"></div>
 <div class="chips" id="chips"></div>
 <p class="sr" id="cnt" role="status"></p><div class="grid" id="all"></div><div class="moreb"><button class="btn" id="more" hidden>আরও দেখুন</button></div></div></section></div>
 
@@ -389,7 +389,18 @@ const serialValue=p=>String(p.serial??p.serial_no??p.serial_number??p.sl??p.sl_n
 const serialNumber=p=>{const v=bn2en(serialValue(p)).replace(/[^0-9.\\-]/g,'');const n=parseFloat(v);return Number.isFinite(n)?n:null};
 const orderedProducts=()=>{const a=[...P];if(!a.some(p=>serialNumber(p)!==null))return a;return a.map((p,i)=>({p,i,n:serialNumber(p)})).sort((x,y)=>{if(x.n===null&&y.n===null)return x.i-y.i;if(x.n===null)return 1;if(y.n===null)return -1;return x.n-y.n||x.i-y.i}).map(x=>x.p)};
 const money=p=>{const cur=S.currency||'৳',fmt=n=>cur+n.toLocaleString('bn-BD');const parts=bn2en(p).split(/\s*(?:[-–—~]|থেকে|to)\s*/i).map(x=>parseFloat(x.replace(/[^\d.]/g,''))).filter(n=>!isNaN(n));if(!parts.length)return'';return parts.length>1?fmt(parts[0])+' – '+fmt(parts[1]):fmt(parts[0])};
-function priceMarkup(p,cls='pr'){const regular=String(p.price??'').trim(),offer=String(p.offer_price??'').trim(),sale=offer?(money(offer)||offer):'',base=regular?(money(regular)||regular):'';if(offer){return `<div class="${cls} price-deal">${p.offer_text?`<span class="deal-label">${esc(p.offer_text)}</span>`:'<span class="deal-label">অফার</span>'}<span class="sale-price">${esc(sale)}</span>${base?`<del class="regular-price">${esc(base)}</del>`:''}</div>`}return base?`<div class="${cls}">${esc(base)}</div>`:'';}
+function offerBadge(p,cls='offer-badge'){const offer=String(p.offer_price??'').trim();if(!offer)return'';const t=String(p.offer_text??'').trim()||'অফার';return `<span class="${cls}">${esc(t)}</span>`}
+function priceMarkup(p,cls='pr'){const regular=String(p.price??'').trim(),offer=String(p.offer_price??'').trim(),sale=offer?(money(offer)||offer):'',base=regular?(money(regular)||regular):'';if(offer){return `<div class="${cls} price-deal"><span class="sale-price">${esc(sale)}</span>${base?`<del class="regular-price">${esc(base)}</del>`:''}</div>`}return base?`<div class="${cls}">${esc(base)}</div>`:'';}
+/* Permanent cake serial: derived from the product ID (cake-07 -> 007); never from list position, filter or search. */
+let _smP=null,_sm=null;
+function serialMap(){if(_smP===P&&_sm)return _sm;const m=new Map(),used=new Set();let max=0;
+ P.forEach(p=>{const x=/(\d+)\s*$/.exec(String(p.id??''));const n=x?parseInt(x[1],10):0;if(n>0&&!used.has(n)){used.add(n);m.set(p,n);if(n>max)max=n}});
+ P.forEach(p=>{if(!m.has(p)){max++;used.add(max);m.set(p,max)}});
+ _smP=P;_sm=m;return m}
+const serialNum=p=>{const n=serialMap().get(p);return n==null?null:n};
+const cakeSerial=p=>{const n=serialNum(p);return n==null?'':String(n).padStart(3,'0')};
+const serialQuery=t=>{const m=/^(?:(?:cake|কেক|serial|সিরিয়াল|sl|no)\.?)?[\s\-:]*#?\s*([0-9০-৯]{1,4})$/i.exec(String(t||'').trim());if(!m)return null;const d=bn2en(m[1]);return{d,n:parseInt(d,10),label:d.length<3?d.padStart(3,'0'):d}};
+const serialMatches=(p,q)=>{const n=serialNum(p);return n===q.n||(q.d.length<3&&/^0/.test(q.d)&&cakeSerial(p).startsWith(q.d))};
 const wa=(txt)=>`https://wa.me/${String(S.whatsapp||'').replace(/\D/g,'')}?text=${encodeURIComponent(txt)}`;
 function fill(){
  document.querySelectorAll('img[data-logo]').forEach(i=>{if(i.getAttribute('src')!==LOGO)i.src=LOGO});
@@ -406,8 +417,8 @@ function fill(){
  if(!$('collage').children.length)$('collage').innerHTML=[1,2,3,4].map(i=>`<img src="${IMGS['hero-0'+i]}" alt="কেকের ডিজাইন ${i}">`).join('');
  drawChips();drawGrids()}
 const PAL=['#ff5c8a','#7c4dff','#14b8a6','#e8890c','#e63946','#3b82f6','#10b981','#ec4899'];const CATC={'বার্থডে কেক':'#ff5c8a','থিম কেক':'#7c4dff','কাপল ও অ্যানিভার্সারি':'#e63946','বুকে ও ফুল':'#e8890c','কম্বো ও গিফট':'#14b8a6'};const hs=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);const colC=c=>CATC[c]||PAL[Math.abs(hs(c))%PAL.length];const colP=p=>/^#[0-9a-f]{3,8}$/i.test(p.color||'')?p.color:colC(p.category);const av=v=>!/^(no|n|false|0|না|নাই)$/i.test(String(v??'').trim());const tagBg=h=>{h=String(h).replace('#','');if(h.length===3||h.length===4)h=h.split('').map(c=>c+c).join('');h=h.slice(0,6);const rgb=[0,2,4].map(i=>parseInt(h.substr(i,2),16));if(rgb.some(isNaN))return'#5f6368';const L=a=>{const v=a.map(c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};let k=1;while(k>0&&1.05/(L(rgb.map(c=>c*k))+.05)<4.5)k-=.05;return'rgb('+rgb.map(c=>Math.round(Math.max(c*k,0))).join(',')+')'};let pages=1;const PS=()=>{const c=getComputedStyle($('all')).gridTemplateColumns.split(' ').length||2;return Math.ceil(14/c)*c};
-function card(p,same){const out=!av(p.available),m=String(p.offer_price??'').trim()||String(p.price??'').trim(),sn=serialValue(p);
- return `<a class="card" style="--c:${colP(p)}" href="#cake-${encodeURIComponent(p.id)}"><div class="im"><img loading="lazy" src="${esc(img(p.image))}" alt="${esc(p.name)}">${sn?`<span class="serial-tag">#${esc(sn)}</span>`:''}${out?'<span class="tag out">স্টক নেই</span>':`<span class="tag" style="background:${tagBg(colP(p))};color:#fff">${esc(p.category)}</span>`}</div><div class="tx"><h3>${esc(p.name)}</h3>${m?priceMarkup(p,'pr'):'<div class="pr no">দাম জানতে মেসেজ করুন</div>'}</div></a>`}
+function card(p,same){const out=!av(p.available),m=String(p.offer_price??'').trim()||String(p.price??'').trim(),sn=cakeSerial(p),hasOffer=!!String(p.offer_price??'').trim();
+ return `<a class="card" style="--c:${colP(p)}" href="#cake-${encodeURIComponent(p.id)}"><div class="im"><img loading="lazy" src="${esc(img(p.image))}" alt="${esc(p.name)}">${out?'<span class="tag out">স্টক নেই</span>':`<span class="tag" style="background:${tagBg(colP(p))};color:#fff">${esc(p.category)}</span>`}${hasOffer&&!out?offerBadge(p,'offer-badge card-offer'):''}${sn?`<span class="serial-tag">#${esc(sn)}</span>`:''}</div><div class="tx"><div class="nm"><h3>${esc(p.name)}</h3>${m?priceMarkup(p,'pr'):''}</div>${m?'':'<div class="pr no">দাম জানতে মেসেজ করুন</div>'}</div></a>`}
 function categoryIsVisible(name){return !window.TulisFrontendSettings||window.TulisFrontendSettings.isCategoryVisible(name)}
 function drawChips(){if(cat!=='সব'&&!categoryIsVisible(cat))cat='সব';const cats=['সব',...[...new Set(P.map(p=>p.category).filter(Boolean))].filter(categoryIsVisible)];
  setH('chips',cats.map(c=>`<button class="chip ${c==cat?'on':''}" aria-pressed="${c==cat}" style="--c:${c=='সব'?'#12203a':colC(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join(''))}
@@ -417,8 +428,9 @@ function drawGrids(){
  const f=visibleProducts.filter(p=>yes(p.featured)&&av(p.available)).slice(0,8);
  const fs=$('featuredSection');if(fs)fs.hidden=!featuredSectionVisible()||!f.length;
  setH('featured',f.map(p=>card(p)).join(''));
- const l=visibleProducts.filter(p=>(cat=='সব'||p.category==cat)&&(p.name+' '+p.category+' '+(p.description||'')).toLowerCase().includes(term));
- setH('all',l.length?l.slice(0,pages*PS()).map(p=>card(p)).join(''):'<p class="empty">কোনো কেক পাওয়া যায়নি। অন্য নাম বা ক্যাটাগরি চেষ্টা করুন।</p>');
+ const sq=serialQuery(term);
+  const l=visibleProducts.filter(p=>sq?serialMatches(p,sq):(cat=='সব'||p.category==cat)&&(p.name+' '+p.category+' '+(p.description||'')).toLowerCase().includes(term));
+ setH('all',l.length?l.slice(0,pages*PS()).map(p=>card(p)).join(''):(sq?`<div class="empty"><b>Cake #${esc(sq.label)} পাওয়া যায়নি</b><span>নম্বরটি আবার দেখুন, অথবা কেকের নাম লিখে খুঁজুন।</span></div>`:'<div class="empty"><b>কোনো কেক পাওয়া যায়নি</b><span>অন্য নাম বা ক্যাটাগরি চেষ্টা করুন।</span></div>'));
  $('cnt').textContent=l.length+'টি কেক পাওয়া গেছে';const mb=$('more');const n=pages*PS();mb.hidden=l.length<=n;mb.textContent='আরও দেখুন'}
 function choiceList(value){return String(value??'').split(/[,;|\/\n]+/).map(x=>x.trim()).filter(Boolean)}
 function weightLabel(value){return String(value??'').replace(/\s*lbs?\b/ig,' পাউন্ড').replace(/\s*pounds?\b/ig,' পাউন্ড').replace(/\s+/g,' ').trim()}
@@ -429,7 +441,7 @@ function cakeView(id){const p=P.find(x=>x.id==id),v=$('v-cake');
  document.title=p.name+' | '+S.shop_name;v.style.setProperty('--ac',colP(p));
  const rawPrice=String(p.price??'').trim(),offerPrice=String(p.offer_price??'').trim(),m=offerPrice?(money(offerPrice)||offerPrice):(rawPrice?(money(rawPrice)||rawPrice):''),out=!av(p.available),cakeUrl=location.origin+location.pathname+'#cake-'+encodeURIComponent(p.id);
  const ims=[p.image,p.image2,p.image3].filter(Boolean);
- const serial=serialValue(p);
+ const serial=cakeSerial(p);
  const i=P.indexOf(p);let sug=P.filter(x=>x!=p&&x.category==p.category&&av(x.available)&&categoryIsVisible(x.category));
  sug=[...sug.filter(x=>P.indexOf(x)>i),...sug.filter(x=>P.indexOf(x)<i)];
  if(sug.length<6)sug=[...sug,...P.filter(x=>x!=p&&!sug.includes(x)&&av(x.available)&&categoryIsVisible(x.category))];
@@ -445,9 +457,9 @@ function cakeView(id){const p=P.find(x=>x.id==id),v=$('v-cake');
  const orderHref=()=>wa(`আসসালামু আলাইকুম, আমি *${p.name}* কেকটি অর্ডার করতে আগ্রহী।\n${cakeUrl}`);
  v.innerHTML=`<section class="detail-section"><div class="wrap"><a class="back detail-back" href="#menu">← সব কেক</a>
  <div class="detail-layout">
-  <div class="detail-media"><div class="cake-photo-stage"><img class="big" id="big" src="${esc(img(ims[0]))}" alt="${esc(p.name)}">${ims.length>1?`<div class="th">${ims.map((s,k)=>`<img class="${k?'':'on'}" data-gallery-index="${k}" tabindex="0" role="button" src="${esc(img(s))}" alt="${esc(p.name)} - ছবি ${k+1}">`).join('')}</div>`:''}</div></div>
+  <div class="detail-media"><div class="cake-photo-stage"><img class="big" id="big" src="${esc(img(ims[0]))}" alt="${esc(p.name)}"></div>${ims.length>1?`<div class="th">${ims.map((s,k)=>`<img class="${k?'':'on'}" data-gallery-index="${k}" tabindex="0" role="button" src="${esc(img(s))}" alt="${esc(p.name)} - ছবি ${k+1}">`).join('')}</div>`:''}</div>
   <div class="detail-info">
-   <div class="detail-heading">${serial?`<span class="detail-serial">সিরিয়াল #${esc(serial)}</span>`:'' }<span class="tag" style="background:${tagBg(colP(p))};color:#fff">${esc(p.category)}</span><h1>${esc(p.name)}</h1>${m?priceMarkup(p,'dprice'):''}</div>
+   <div class="detail-heading"><div class="d-meta">${serial?`<span class="detail-serial">Cake #${esc(serial)}</span>`:''}<span class="tag" style="background:${tagBg(colP(p))};color:#fff">${esc(p.category)}</span></div><div class="d-title"><h1>${esc(p.name)}</h1>${m?`<div class="d-price">${offerBadge(p)}${priceMarkup(p,'dprice')}</div>`:''}</div></div>
    ${rows.length?`<dl class="spec detail-specs">${rows.map(([k,x])=>`<div class="spec-row"><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>`:''}
    ${out?'<p class="unavailable"><b>এই কেক এখন পাওয়া যাচ্ছে না।</b></p>':`<a class="btn wa detail-order" id="cakeOrder" target="_blank" rel="noopener" href="${orderHref()}">WhatsApp-এ অর্ডার করুন ↗</a>`}
   </div>
@@ -696,4 +708,88 @@ footer .wrap.cp{
   footer .brand span{font-size:18px}
 }
 </style>
+<style id="ux-refinement-v2">
+/* ===== Cards: name + price on one line, no empty offer space ===== */
+.card .im{position:relative}
+.card .serial-tag{left:auto;top:auto;right:8px;bottom:8px;padding:2px 8px;font:700 11.5px/1.5 system-ui,sans-serif;letter-spacing:.2px;background:rgba(18,32,58,.88)}
+.offer-badge{display:inline-block;max-width:100%;padding:2px 9px;border-radius:999px;background:#fff0d6;color:#9a4a00;font:700 11.5px/1.5 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .offer-badge{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 70px);z-index:2}
+.card .tx{flex:1;padding:9px 11px 11px}
+.card .nm{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.card h3{flex:1 1 auto;min-width:0;margin:0;font-size:15px;line-height:1.35;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .nm .pr{flex:0 0 auto;max-width:62%;white-space:nowrap;text-align:right;font-size:15px;line-height:1.35;font-weight:800}
+.card .nm .pr.price-deal{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+.card .nm .pr.price-deal .sale-price{font-weight:800}
+.card .nm .pr.price-deal .regular-price{font-size:.8em;font-weight:500}
+.card .pr.no{margin-top:3px;font-size:13px;font-weight:400}
+@media(max-width:380px){.card h3,.card .nm .pr{font-size:14px}}
+@media(max-width:759px){#v-cake .sug .card h3,#v-cake .sug .card .nm .pr{font-size:13px}}
+
+/* ===== Search ===== */
+.tools{margin-bottom:14px}
+.tools input{padding:12px 18px 12px 46px;font-size:16px;border:1.5px solid #e3d9ee;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667088' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 17px center/18px}
+.tools input:focus{border-color:var(--rasp)}
+.empty b{display:block;color:var(--navy);font-size:17px;margin-bottom:4px}
+.empty span{display:block;font-size:14.5px}
+
+/* ===== Header (compact) ===== */
+header{transition:transform .22s ease}
+@media(prefers-reduced-motion:reduce){header{transition:none}}
+@media(max-width:759px){
+ header.hd-hidden{transform:translateY(-100%)}
+ header .hd{gap:5px 10px;padding:6px 12px 7px}
+ header .brand{gap:9px}
+ header .brand img{width:36px!important;height:36px!important;flex-basis:36px;border-width:1.5px}
+ header .brand b{font-size:15.5px;line-height:1.15}
+ header .brand small{font-size:11px;line-height:1.2}
+ .hwa{font-size:12.5px;padding:6px 12px}
+ header nav{gap:3px;padding:3px}
+ header nav a{font-size:13px;padding:4px 3px;line-height:1.4}
+ section,div[id]{scroll-margin-top:88px}
+}
+@media(min-width:760px){
+ header .hd{padding:7px 18px}
+ header .brand img{width:46px!important;height:46px!important;flex-basis:46px}
+ section,div[id]{scroll-margin-top:76px}
+}
+
+/* ===== Details page ===== */
+#v-cake .detail-layout{max-width:1000px;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:860px){#v-cake .detail-layout{grid-template-columns:minmax(0,.95fr) minmax(0,1fr);gap:32px}}
+#v-cake .cake-photo-stage{aspect-ratio:1/1;min-height:0;max-height:min(620px,62svh);padding:8px;border:1px solid #dfe9e2;border-radius:22px;background:#f4f6f1;box-shadow:none;touch-action:pan-y}
+#v-cake .cake-photo-stage:before,#v-cake .cake-photo-stage:after{display:none}
+#v-cake .big{width:100%;height:100%;max-height:100%;object-fit:contain;border-radius:14px;box-shadow:none;background:transparent}
+#v-cake .th{position:static;left:auto;bottom:auto;transform:none;max-width:100%;display:flex;justify-content:center;gap:8px;margin:10px 0 0;padding:2px;background:none;backdrop-filter:none;border-radius:0;overflow-x:auto}
+#v-cake .th img{width:56px;height:56px;flex:0 0 56px;border-radius:12px;object-fit:cover;border:2px solid transparent;opacity:.8}
+#v-cake .th img.on{border-color:#16845b;opacity:1}
+#v-cake .d-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:8px}
+#v-cake .detail-serial{margin:0;padding:3px 11px;font:700 12.5px/1.4 system-ui,sans-serif;letter-spacing:.3px}
+#v-cake .d-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#v-cake .detail-heading h1{flex:1 1 auto;min-width:0;margin:0;font-size:clamp(22px,3.2vw,32px);line-height:1.3;overflow-wrap:anywhere}
+#v-cake .d-price{flex:0 1 auto;max-width:52%;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+#v-cake .d-price .dprice{margin:0;display:flex;align-items:baseline;justify-content:flex-end;flex-wrap:wrap;gap:0 8px;font-size:clamp(22px,3vw,30px);line-height:1.2;font-weight:800}
+#v-cake .d-price .dprice .regular-price{font-size:.55em;font-weight:500}
+@media(max-width:759px){
+ #v-cake .detail-section{padding:8px 0 24px}
+ #v-cake .cake-photo-stage{max-height:50svh;padding:6px;border-radius:18px}
+ #v-cake .th{margin-top:8px;gap:6px}
+ #v-cake .th img{width:46px;height:46px;flex-basis:46px;border-radius:10px}
+ #v-cake .detail-heading h1{font-size:clamp(21px,6vw,26px)}
+ #v-cake .d-price{max-width:50%}
+ #v-cake .d-price .dprice{font-size:21px}
+ #v-cake .detail-info{padding:14px}
+ #v-cake .detail-specs{margin:12px 0}
+}
+#v-cake .detail-heading{margin-bottom:14px}
+</style>
+<script>
+/* Mobile header: slides away while scrolling down, returns on scroll up (layout never shifts). */
+(()=>{const h=document.querySelector('header');if(!h)return;const mq=matchMedia('(max-width:759px)');let last=scrollY,busy=false;
+function upd(){busy=false;const y=Math.max(scrollY,0),d=y-last;
+ if(!mq.matches||y<80||h.matches(':focus-within'))h.classList.remove('hd-hidden');
+ else if(d>6)h.classList.add('hd-hidden');else if(d<-6)h.classList.remove('hd-hidden');
+ if(Math.abs(d)>6||y<80)last=y}
+addEventListener('scroll',()=>{if(!busy){busy=true;requestAnimationFrame(upd)}},{passive:true});
+addEventListener('hashchange',()=>h.classList.remove('hd-hidden'))})();
+</script>
 </body></html>
