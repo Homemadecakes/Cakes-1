@@ -343,32 +343,42 @@ if(f||row.length){row.push(f);r.push(row)}return r}
 const yes=v=>/^(yes|y|true|1|হ্যাঁ|হ্যা)$/i.test(String(v??'').trim());
 const SHEET_CACHE_KEY='tulisCakePastrySheetCache_v2';
 const BASE_FP=(()=>{const t=JSON.stringify([S,P]);let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)})();const CACHE_TTL=7*864e5;let loaded=false;
-async function load(){
- let apiLoaded=false,cacheLoaded=false,loadError=null;
- try{
-  if(!SHEET.api)throw new Error('Google Sheets API URL পাওয়া যায়নি');
-  const url=SHEET.api+(SHEET.api.includes('?')?'&':'?')+'_site_refresh='+Date.now();
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
-  let r;try{r=await fetch(url,{cache:'no-store',signal:controller.signal})}finally{clearTimeout(timeout)}
-  if(!r.ok)throw new Error('API HTTP '+r.status);
-  const j=await r.json();
-  if(!j||typeof j!=='object'||!j.settings||!Array.isArray(j.products)||!j.products.length)throw new Error('API response-এ settings/products পাওয়া যায়নি');
-  S={...S,...j.settings};P=normProducts(j.products);apiLoaded=true;
-  try{localStorage.setItem(SHEET_CACHE_KEY,JSON.stringify({fp:BASE_FP,t:Date.now(),settings:S,products:P}))}catch(e){console.warn('sheet cache save',e)}
- }catch(e){
-  loadError=e;console.warn('fresh sheet load failed; trying last successful cache',e);
-  try{const cached=JSON.parse(localStorage.getItem(SHEET_CACHE_KEY)||'null');
-   if(cached&&cached.fp===BASE_FP&&cached.settings&&Array.isArray(cached.products)&&cached.products.length&&Date.now()-(cached.t||0)<CACHE_TTL){S={...S,...cached.settings};P=normProducts(cached.products);cacheLoaded=true}
-  }catch(cacheError){console.warn('sheet cache fallback',cacheError)}
- }
- if(!apiLoaded&&!cacheLoaded){
-  const inner=document.querySelector('#sheet-first-loader .inner');
-  if(inner)inner.innerHTML='<strong>Tuli\'s Cake &amp; Pastry</strong><p>এই মুহূর্তে Google Sheets থেকে তথ্য আনা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে কিছুক্ষণ পর আবার চেষ্টা করুন।</p>';
-  console.warn('Google Sheets unavailable; stale embedded data was intentionally not shown.',loadError);
-  return;
- }
+function readCache(){
+ try{const c=JSON.parse(localStorage.getItem(SHEET_CACHE_KEY)||'null');
+  if(c&&c.fp===BASE_FP&&c.settings&&Array.isArray(c.products)&&c.products.length&&Date.now()-(c.t||0)<CACHE_TTL)return c;
+ }catch(e){console.warn('sheet cache read',e)}
+ return null}
+async function fetchSheet(){
+ if(!SHEET.api)throw new Error('Google Sheets API URL পাওয়া যায়নি');
+ const url=SHEET.api+(SHEET.api.includes('?')?'&':'?')+'_site_refresh='+Date.now();
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+ let r;try{r=await fetch(url,{cache:'no-store',signal:controller.signal})}finally{clearTimeout(timeout)}
+ if(!r.ok)throw new Error('API HTTP '+r.status);
+ const j=await r.json();
+ if(!j||typeof j!=='object'||!j.settings||!Array.isArray(j.products)||!j.products.length)throw new Error('API response-এ settings/products পাওয়া যায়নি');
+ return j}
+function showReady(){
  loaded=true;fill();route(false);document.documentElement.classList.add('site-ready');
- const loader=document.getElementById('sheet-first-loader');if(loader)loader.remove();
+ const loader=document.getElementById('sheet-first-loader');if(loader)loader.remove()}
+async function load(){
+ /* ১) সংরক্ষিত ডেটা থাকলে সাথে সাথে সাইট দেখাও */
+ const cached=readCache();let shown=false,sig='';
+ if(cached){S={...S,...cached.settings};P=normProducts(cached.products);sig=JSON.stringify([S,P]);showReady();shown=true}
+ /* ২) ব্যাকগ্রাউন্ডে (বা ক্যাশ না থাকলে অপেক্ষা করে) Google Sheets থেকে নতুন ডেটা আনো */
+ try{
+  const j=await fetchSheet();
+  S={...S,...j.settings};P=normProducts(j.products);
+  try{localStorage.setItem(SHEET_CACHE_KEY,JSON.stringify({fp:BASE_FP,t:Date.now(),settings:S,products:P}))}catch(e){console.warn('sheet cache save',e)}
+  const nsig=JSON.stringify([S,P]);
+  if(!shown)showReady();
+  else if(nsig!==sig){fill();route(false)}
+ }catch(e){
+  console.warn('Google Sheets refresh failed',e);
+  if(!shown){
+   const inner=document.querySelector('#sheet-first-loader .inner');
+   if(inner)inner.innerHTML='<strong>Tuli\'s Cake &amp; Pastry</strong><p>এই মুহূর্তে Google Sheets থেকে তথ্য আনা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে কিছুক্ষণ পর আবার চেষ্টা করুন।</p>';
+  }
+ }
 }
 const driveImg=(s,w=1000)=>{const m=/^https?:\/\/(?:drive|docs)\.google\.com\/(?:file\/d\/|(?:open|uc|thumbnail)\?(?:[^#]*&)?id=)([\w-]{10,})/i.exec(s);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w'+w:s};
 const img=(s,w)=>!s?PH:/^https?:\/\/(?:drive|docs)\.google\.com\//i.test(s)?driveImg(s,w):/^https?:|^data:|^\/(?!\/)/.test(s)?s:(IMGS[s]||'images/cakes/'+s);
@@ -743,6 +753,82 @@ header{transition:transform .22s ease}
 #v-cake .th{align-items:center}
 #v-cake .th img{width:48px;height:64px;flex:0 0 48px;border-radius:10px;object-fit:cover}
 @media(max-width:759px){#v-cake .cake-photo-stage{max-height:none;padding:5px}#v-cake .th img{width:40px;height:54px;flex-basis:40px}}
+</style>
+<style id="desktop-responsive-v1">
+/* Desktop / laptop responsive layer. Every rule lives inside min-width:760px, so the mobile view (<760px) is untouched. CSS only: no data, JS or links changed. */
+@media(min-width:760px){
+ .wrap{padding-inline:24px}
+ header .hd{padding-inline:24px}
+ .notice{font-size:14px}
+ .hero{padding:36px 0 44px}
+ .hero .wrap{gap:26px}
+ .collage{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px;gap:8px;padding:8px;border-radius:26px}
+ .collage img{aspect-ratio:4/5;border-radius:19px}
+ .collage:empty{aspect-ratio:16/5}
+ .chips{flex-wrap:wrap;overflow:visible;padding-bottom:0}
+ .tools input{flex:0 1 560px}
+ .card .tx{padding:11px 13px 13px}
+ .allp,.moreb{margin-top:30px}
+ #v-cake .detail-back{font-size:15px}
+ #v-cake .detail-info{align-self:start}
+ #contact .two{align-items:stretch}
+ #contact .two>.cbox:first-child{display:flex;flex-direction:column}
+ #contact .two>.cbox:first-child .steps{margin-bottom:24px}
+ #contact .two>.cbox:first-child .cta{margin-top:auto}
+}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:760px) and (prefers-reduced-motion:no-preference){.card{transition:border-color .15s,box-shadow .2s}}
+@media(min-width:760px) and (hover:hover){.card:hover{box-shadow:0 12px 28px color-mix(in srgb,var(--c) 26%,transparent)}}
+@media(min-width:860px){
+ #v-cake .detail-layout{align-items:start;gap:clamp(28px,3.4vw,52px)}
+ #v-cake .detail-media{align-self:start}
+}
+@media(min-width:860px) and (min-height:640px){#v-cake .detail-media{position:sticky;top:92px}}
+@media(min-width:1100px){
+ .wrap{padding-inline:32px}
+ header .hd{padding:9px 32px;gap:14px}
+ header .brand img{width:54px!important;height:54px!important;flex-basis:54px}
+ header .brand b{font-size:20px}
+ header .brand small{font-size:13.5px}
+ header nav a{font-size:16px;padding:8px 26px}
+ header .hwa{font-size:15px;padding:9px 20px}
+ section,div[id]{scroll-margin-top:88px}
+ .notice{font-size:14.5px;padding:9px 32px}
+ .hero{padding:52px 0 60px}
+ .hero .wrap{gap:32px}
+ .hero h1{font-size:clamp(40px,3.6vw,52px)}
+ .collage{max-width:1040px;gap:10px;padding:10px;border-radius:30px}
+ .collage img{border-radius:22px}
+ section.blk{padding:64px 0}
+ .ttl{margin-bottom:28px}
+ .ttl h2{font-size:32px}
+ .ttl a{font-size:16px}
+ .grid{gap:22px}
+ .card h3,.card .nm .pr{font-size:16px}
+ .tools{margin-bottom:18px}
+ .tools input{padding:14px 20px 14px 50px;background-position:19px center}
+ .chip{font-size:15.5px;padding:7px 18px}
+ #contact .two{gap:32px}
+ .cbox{padding:34px 36px 32px}
+ .cbox h3{font-size:22px}
+ footer{padding:48px 32px 28px}
+ footer .brand img{width:84px;height:84px;flex-basis:84px}
+ #v-cake .detail-section{padding:34px 0 64px}
+ #v-cake .detail-section>.wrap{max-width:1184px}
+ #v-cake .detail-layout{max-width:1120px;margin-bottom:56px}
+ #v-cake .detail-info{padding:36px 40px}
+ #v-cake .detail-heading h1{font-size:clamp(28px,2.6vw,36px)}
+ #v-cake .detail-specs .spec-row{font-size:16px}
+ #v-cake .th img{width:56px;height:74px;flex-basis:56px}
+ #v-cake .sug h2{font-size:28px}
+ #v-cake .sug .grid{gap:22px}
+}
+@media(min-width:1440px){
+ .wrap{max-width:1280px}
+ .grid{gap:26px}
+ section.blk{padding:72px 0}
+ #v-cake .sug .grid{gap:26px}
+}
 </style>
 <script>
 /* Mobile header: slides away while scrolling down, returns on scroll up (layout never shifts). */
